@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HappiMynd Status</title>
+    <meta name="description" content="Live uptime of HappiMynd websites, apps, APIs and server services." />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='6' fill='%2316a34a'/></svg>" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap top-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <div>
+            <h1>HappiMynd Status</h1>
+            <p class="muted" id="updated">Loading…</p>
+          </div>
+        </div>
+        <button type="button" id="refresh" class="btn">Refresh</button>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section id="banner" class="banner banner-loading" role="status" aria-live="polite">
+        <span class="banner-dot"></span>
+        <span id="banner-text">Checking…</span>
+      </section>
+
+      <section id="counts" class="counts" aria-label="Summary"></section>
+
+      <div id="groups"></div>
+
+      <section class="card">
+        <h2>SSL certificates</h2>
+        <div id="ssl" class="ssl-grid"></div>
+      </section>
+
+      <section class="card">
+        <h2>Recent incidents</h2>
+        <div id="incidents"></div>
+      </section>
+
+      <p class="foot muted">
+        Checked every 5 minutes from GitHub Actions (GitHub can delay scheduled runs by a few minutes).
+        An outage opens a GitHub issue after 2 failed checks in a row, and the issue closes itself on recovery.
+      </p>
+    </main>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

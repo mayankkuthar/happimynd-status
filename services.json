@@ -1,0 +1,34 @@
+{
+  "$comment": "Everything the tracker watches. Add a service by adding an entry; ids must stay unique and stable (history is keyed by id).",
+  "alertAfterFailures": 2,
+  "slowMs": 5000,
+  "sslWarnDays": 14,
+  "sslAlertDays": 7,
+  "services": [
+    { "id": "website", "name": "HappiMynd website", "group": "HappiMynd", "url": "https://happimynd.com/", "contains": "id=\"root\"" },
+    { "id": "blog", "name": "Blog", "group": "HappiMynd", "url": "https://happimynd.com/blog" },
+    { "id": "api-v1", "name": "App & website API", "group": "HappiMynd", "url": "https://happimynd.com/api/v1/packages" },
+    { "id": "admin", "name": "Admin panel", "group": "HappiMynd", "url": "https://happimynd.com/admin/login" },
+    { "id": "psychologist-dashboard", "name": "Psychologist dashboard", "group": "HappiMynd", "url": "https://psychologist-dashboard.vercel.app/" },
+    { "id": "quizzard", "name": "Quizzard", "group": "HappiMynd", "url": "https://quizzard.happimynd.com/" },
+    { "id": "happipause", "name": "HappiPAUSE", "group": "HappiMynd", "url": "https://happipause.happimynd.com/" },
+    { "id": "games-hub-api", "name": "HappiPAUSE API", "group": "HappiMynd", "url": "https://happimynd.com/api/hub/health", "contains": "\"status\":\"ok\"" },
+
+    { "id": "invoice-web", "name": "Invoice dashboard", "group": "Internal tools", "url": "https://invoice.happimynd.com/" },
+    { "id": "invoice-api", "name": "Invoice API", "group": "Internal tools", "url": "https://happimynd.com/api/invoice/health", "contains": "\"database\":\"ok\"" },
+    { "id": "hr-web", "name": "HR dashboard", "group": "Internal tools", "url": "https://hr.happimynd.com/" },
+    { "id": "hr-api", "name": "HR API", "group": "Internal tools", "url": "https://happimynd.com/api/hr/schema" },
+
+    { "id": "kl-website", "name": "Korporate Ladders website", "group": "Korporate Ladders", "url": "https://korporateladders.com/" },
+    { "id": "kl-blog", "name": "Korporate Ladders blog", "group": "Korporate Ladders", "url": "https://korporateladders.com/blog/" },
+
+    {
+      "id": "server",
+      "name": "Server status endpoint",
+      "group": "Server (happimynd.com EC2)",
+      "type": "server",
+      "url": "https://happimynd.com/api/status/services",
+      "tokenEnv": "STATUS_TOKEN"
+    }
+  ]
+}
