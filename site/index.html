@@ -3,52 +3,109 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>HappiMynd Status</title>
-    <meta name="description" content="Live uptime of HappiMynd websites, apps, APIs and server services." />
+    <title>HappiMynd Status · System Wellbeing</title>
+    <meta name="description" content="Live wellbeing check of HappiMynd websites, apps, APIs and server services." />
     <meta name="robots" content="noindex" />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='6' fill='%2316a34a'/></svg>" />
+    <meta name="theme-color" content="#8453ED" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
-    <header class="top">
-      <div class="wrap top-inner">
-        <div class="brand">
-          <span class="brand-mark" aria-hidden="true"></span>
-          <div>
-            <h1>HappiMynd Status</h1>
-            <p class="muted" id="updated">Loading…</p>
-          </div>
+    <div class="blobs" aria-hidden="true">
+      <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+    </div>
+
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href="https://happimynd.com" target="_blank" rel="noopener" aria-label="HappiMynd website">
+          <img src="/logo.png" alt="HappiMynd" width="86" height="60" />
+          <span class="brand-tag">Status</span>
+        </a>
+        <div class="nav-right">
+          <span class="live"><span class="live-dot"></span><span id="updated">Connecting…</span></span>
+          <button type="button" id="refresh" class="btn" aria-label="Refresh now">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.75 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z"/></svg>
+            <span>Refresh</span>
+          </button>
         </div>
-        <button type="button" id="refresh" class="btn">Refresh</button>
       </div>
     </header>
 
     <main class="wrap">
-      <section id="banner" class="banner banner-loading" role="status" aria-live="polite">
-        <span class="banner-dot"></span>
-        <span id="banner-text">Checking…</span>
+      <section class="hero" id="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">System wellbeing check-up</p>
+          <h1 id="mood-title">Taking a deep breath…</h1>
+          <p id="mood-text" class="hero-sub">Gathering the latest results from every HappiMynd service.</p>
+          <div class="hero-stats" id="hero-stats"></div>
+        </div>
+        <div class="gauge-wrap">
+          <svg class="gauge" viewBox="0 0 220 220" role="img" aria-labelledby="gauge-label">
+            <defs>
+              <linearGradient id="g-ring" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#E0479E" />
+                <stop offset="50%" stop-color="#8453ED" />
+                <stop offset="100%" stop-color="#2F80ED" />
+              </linearGradient>
+            </defs>
+            <circle cx="110" cy="110" r="92" class="gauge-track" />
+            <circle cx="110" cy="110" r="92" class="gauge-fill" id="gauge-fill" stroke="url(#g-ring)" />
+          </svg>
+          <div class="gauge-center">
+            <div class="gauge-emoji" id="gauge-emoji">🧘</div>
+            <div class="gauge-num" id="gauge-num">–</div>
+            <div class="gauge-label" id="gauge-label">healthy</div>
+          </div>
+          <svg class="pulse" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true">
+            <path id="pulse-path" d="M0 20 H95 L105 6 L115 34 L125 2 L135 30 L143 20 H300" />
+          </svg>
+        </div>
       </section>
 
-      <section id="counts" class="counts" aria-label="Summary"></section>
+      <div id="error"></div>
+
+      <nav class="toolbar" aria-label="Filter services">
+        <div class="tabs" id="tabs" role="tablist"></div>
+        <label class="search">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14"/></svg>
+          <input id="search" type="search" placeholder="Find a service" autocomplete="off" />
+        </label>
+      </nav>
 
       <div id="groups"></div>
 
-      <section class="card">
-        <h2>SSL certificates</h2>
-        <div id="ssl" class="ssl-grid"></div>
-      </section>
+      <div class="duo">
+        <section class="panel">
+          <h2><span class="h-icon">🔐</span> Certificate health</h2>
+          <p class="panel-sub">Days left on each HTTPS certificate</p>
+          <div id="ssl"></div>
+        </section>
+        <section class="panel">
+          <h2><span class="h-icon">📓</span> Recent incidents</h2>
+          <p class="panel-sub">Outages of 10 minutes or more</p>
+          <ol id="incidents" class="timeline"></ol>
+        </section>
+      </div>
 
-      <section class="card">
-        <h2>Recent incidents</h2>
-        <div id="incidents"></div>
-      </section>
-
-      <p class="foot muted">
-        Checked every 5 minutes from GitHub Actions (GitHub can delay scheduled runs by a few minutes).
-        An outage opens a GitHub issue after 2 failed checks in a row, and the issue closes itself on recovery.
-      </p>
+      <footer class="foot">
+        <img src="/logo.png" alt="" width="48" height="33" />
+        <p>
+          Every service gets a check-up every 5 minutes from GitHub Actions.
+          If one stays unwell for 10 minutes, a GitHub issue opens, and it closes itself once things feel better.
+        </p>
+        <p class="legend">
+          <span><i class="dot s-up"></i>Happy</span>
+          <span><i class="dot s-degraded"></i>Sluggish</span>
+          <span><i class="dot s-down"></i>Needs care</span>
+          <span><i class="dot s-unknown"></i>Unknown</span>
+        </p>
+      </footer>
     </main>
 
+    <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
     <script src="/app.js" type="module"></script>
   </body>
 </html>
