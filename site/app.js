@@ -51,8 +51,31 @@ let data = null;
 let activeTab = "all";
 let query = "";
 
-async function getJson(name) {
-  const res = await fetch(`${DATA_BASE}/${name}?t=${Math.floor(Date.now() / 60000)}`, { cache: "no-store" });
+// raw.githubusercontent.com caches the branch URL per edge (often well past
+// its 5-min max-age, and query strings don't bust it). Pin reads to the data
+// branch's latest commit instead; look it up at most every 3 minutes so we
+// stay inside the API's 60 requests/hour limit, and fall back to the branch.
+const SHA_API = "https://api.github.com/repos/mayankkuthar/happimynd-status/branches/data";
+const SHA_TTL = 3 * 60000;
+let pinned = { sha: null, at: 0 };
+
+async function dataBase() {
+  if (DATA_BASE !== REPO_DATA) return DATA_BASE;
+  if (Date.now() - pinned.at > SHA_TTL) {
+    pinned.at = Date.now();
+    try {
+      const r = await fetch(SHA_API, { cache: "no-store", headers: { Accept: "application/vnd.github+json" } });
+      const sha = r.ok ? (await r.json())?.commit?.sha : null;
+      if (typeof sha === "string" && /^[0-9a-f]{40}$/.test(sha)) pinned.sha = sha;
+    } catch {
+      // keep the previous sha (or none) and try again after SHA_TTL
+    }
+  }
+  return pinned.sha ? REPO_DATA.replace(/\/data$/, `/${pinned.sha}`) : REPO_DATA;
+}
+
+async function getJson(name, base) {
+  const res = await fetch(`${base}/${name}?t=${Math.floor(Date.now() / 60000)}`, { cache: "no-store" });
   if (!res.ok) throw new Error(`${name}: HTTP ${res.status}`);
   return res.json();
 }
@@ -318,11 +341,12 @@ function render() {
 async function load() {
   $("refresh").disabled = true;
   try {
+    const base = await dataBase();
     const [status, history, daily, incidents] = await Promise.all([
-      getJson("status.json"),
-      getJson("history.json"),
-      getJson("daily.json"),
-      getJson("incidents.json"),
+      getJson("status.json", base),
+      getJson("history.json", base),
+      getJson("daily.json", base),
+      getJson("incidents.json", base),
     ]);
     data = { status, history, daily, incidents };
     $("error").innerHTML = "";
